@@ -1,0 +1,105 @@
+{
+  "version": "1.2.0",
+  "categories": [
+    {
+      "id": "vague_term",
+      "name": "Vague term",
+      "definition": "A requirement that uses an imprecise quantity, speed, or size word with no measurable threshold, so two readers could reasonably disagree on whether it is met.",
+      "detection_signals": [
+        "quantity/speed words: quickly, fast, slow, soon, many, few, several, large, small, scalable, robust",
+        "no number, unit, or measurable threshold attached to the claim"
+      ],
+      "positive_examples": [
+        "the page should load quickly even on mobile",
+        "the system must scale to many users"
+      ],
+      "negative_examples": [
+        "the page must load in under 2 seconds on a 4G connection",
+        "the system must support 10,000 concurrent users"
+      ],
+      "guard": "Do not flag a statement that already carries a number, unit, or measurable threshold.",
+      "severity_default": "medium",
+      "question_template": "What is the concrete, measurable threshold that defines this requirement (a number, unit, or limit)?"
+    },
+    {
+      "id": "untestable_statement",
+      "name": "Untestable statement",
+      "definition": "A requirement whose satisfaction cannot be objectively verified because it relies on a subjective quality with no observable pass/fail criterion.",
+      "detection_signals": [
+        "subjective quality words: easy, intuitive, user-friendly, seamless, simple, clean, elegant, smooth",
+        "no defined task, outcome, or acceptance criterion the result can be checked against"
+      ],
+      "positive_examples": [
+        "the photo cropper should be easy to use",
+        "the dashboard must feel responsive"
+      ],
+      "negative_examples": [
+        "a first-time user must complete cropping in 3 steps without help",
+        "the dashboard must render its first paint within 1 second"
+      ],
+      "guard": "Do not flag a statement that already defines a testable task, step count, or measurable outcome.",
+      "severity_default": "medium",
+      "question_template": "Which concrete, testable outcome defines success here — what task, in how many steps or seconds, would a tester use to pass or fail it?"
+    },
+    {
+      "id": "contradiction",
+      "name": "Contradiction",
+      "definition": "Two statements in the document that should be consistent with each other but assert logically incompatible things about the same entity or behavior.",
+      "detection_signals": [
+        "two claims about the same entity (visibility, permissions, defaults, timing) that cannot both be true",
+        "often separated across different sections, so they must be compared cross-section"
+      ],
+      "positive_examples": [
+        "'profiles are public by default' in one section vs 'new accounts start with all information hidden' in another"
+      ],
+      "negative_examples": [
+        "'admins can see all profiles' vs 'guests start hidden' — these describe different actors and do not conflict",
+        "two statements about different features that never overlap in scope"
+      ],
+      "guard": "Only flag when the two statements genuinely cannot both be true for the same entity. Different actors, features, or scopes are not contradictions.",
+      "severity_default": "high",
+      "question_template": "These two statements appear to disagree — which one is correct, and what should the actual behavior be?"
+    },
+    {
+      "id": "missing_edge_case",
+      "name": "Missing edge case",
+      "definition": "An action or flow is described but its failure, empty, limit, or error behavior is left undefined, so engineers must guess what happens off the happy path.",
+      "detection_signals": [
+        "an action verb (upload, submit, delete, save, import, export, pay, sync) is present",
+        "no nearby definition of failure, error, size limit, retry, timeout, or empty-state behavior"
+      ],
+      "positive_examples": [
+        "users upload a new profile photo from their gallery (no failure or size-limit behavior defined anywhere)"
+      ],
+      "negative_examples": [
+        "if the provider times out after 10 seconds, the client retries once, then shows an error — a bounded retry with a terminal fallback is complete",
+        "the client retries up to three times before showing an error — the retry count and the final behavior are both defined",
+        "after five failed attempts the account is locked for fifteen minutes — the trigger and duration are fully specified",
+        "if authentication fails, the service returns HTTP 401 and shows 'Invalid credentials'"
+      ],
+      "guard": "Before flagging, scan the WHOLE section. If the failure, error, limit, retry, timeout, or locked/blocked behavior for this action is already defined anywhere in the same section, do NOT flag it. A bounded retry or timeout policy that states a limit (a count or a duration) AND a terminal outcome is COMPLETE — do NOT demand handling for 'after the retries are exhausted' when a final fallback is already given. Never flag a sentence that is itself the error-handling definition (e.g. 'showing an error', 'returns HTTP 401', 'the account is locked', 'retries once then shows an error').",
+      "severity_default": "high",
+      "question_template": "What should happen when this action fails, times out, is empty, or exceeds a limit — what is the defined off-happy-path behavior?"
+    },
+    {
+      "id": "undefined_term",
+      "name": "Undefined term",
+      "definition": "A specialized, project-specific term is used as if its meaning is agreed but it is never defined in the document or glossary, leaving room for divergent interpretation.",
+      "detection_signals": [
+        "a specialized noun phrase used without definition",
+        "not present in the supplied glossary and not explained by its surrounding context"
+      ],
+      "positive_examples": [
+        "the system applies the standard retention policy (the policy is named but never defined anywhere)"
+      ],
+      "negative_examples": [
+        "a term that is explicitly defined in the glossary the user supplied",
+        "a phrase whose meaning is clear from its immediate context, e.g. 'upload of a session token' within a section about session handling",
+        "ordinary, widely-understood technical vocabulary such as HTTP 401, email, password, or gallery"
+      ],
+      "guard": "Only flag a term that is genuinely specialized, project-specific, AND used with no definition or clarifying context. Do not flag common technical vocabulary or phrases whose meaning is obvious from the surrounding sentence.",
+      "severity_default": "low",
+      "question_template": "How is this term defined for this project — can it be added to the glossary so everyone reads it the same way?"
+    }
+  ]
+}

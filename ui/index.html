@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ClearSpec — PRD Ambiguity Auditor</title>
+<style>
+  :root {
+    --bg: #0f172a; --panel: #ffffff; --ink: #0f172a; --muted: #64748b;
+    --line: #e2e8f0; --accent: #4f46e5; --accent-ink: #ffffff;
+    --high: #dc2626; --high-bg: #fef2f2; --med: #d97706; --med-bg: #fffbeb;
+    --low: #64748b; --low-bg: #f1f5f9; --ok: #16a34a; --ok-bg: #f0fdf4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #f8fafc; color: var(--ink);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  header {
+    background: var(--bg); color: #fff; padding: 22px 28px;
+  }
+  header h1 { margin: 0; font-size: 20px; letter-spacing: .2px; }
+  header p { margin: 4px 0 0; color: #94a3b8; font-size: 13px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 24px 20px 60px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+    padding: 20px; box-shadow: 0 1px 2px rgba(15,23,42,.04);
+  }
+  .controls { display: grid; grid-template-columns: 1fr 1fr 1.4fr; gap: 14px; margin-bottom: 14px; }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; letter-spacing: .4px; }
+  select, input[type=text], textarea {
+    width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px;
+    font: inherit; color: var(--ink); background: #fff;
+  }
+  textarea { min-height: 240px; resize: vertical; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 13.5px; }
+  .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+  .row { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+  button {
+    font: inherit; font-weight: 600; border-radius: 8px; padding: 10px 18px; cursor: pointer;
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+  }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  button.primary:disabled { opacity: .55; cursor: default; }
+  button.link { border: none; background: none; color: var(--accent); padding: 6px; }
+  .spacer { flex: 1; }
+  #results { margin-top: 24px; }
+  .banner { border-radius: 10px; padding: 14px 16px; font-weight: 600; margin-bottom: 16px; }
+  .banner.ok { background: var(--ok-bg); color: var(--ok); border: 1px solid #bbf7d0; }
+  .banner.err { background: var(--high-bg); color: var(--high); border: 1px solid #fecaca; }
+  .summary { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 18px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 600; border: 1px solid var(--line); }
+  .pill.total { background: #eef2ff; color: var(--accent); border-color: #c7d2fe; }
+  .pill.high { background: var(--high-bg); color: var(--high); border-color: #fecaca; }
+  .pill.med  { background: var(--med-bg);  color: var(--med);  border-color: #fde68a; }
+  .pill.low  { background: var(--low-bg);  color: var(--low);  border-color: var(--line); }
+  .meta { color: var(--muted); font-size: 12px; margin-left: auto; }
+  .flag { border: 1px solid var(--line); border-left-width: 4px; border-radius: 10px; padding: 14px 16px; margin-bottom: 12px; }
+  .flag.high { border-left-color: var(--high); }
+  .flag.medium { border-left-color: var(--med); }
+  .flag.low { border-left-color: var(--low); }
+  .flag-head { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+  .badge { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; padding: 3px 8px; border-radius: 6px; }
+  .badge.high { background: var(--high-bg); color: var(--high); }
+  .badge.medium { background: var(--med-bg); color: var(--med); }
+  .badge.low { background: var(--low-bg); color: var(--low); }
+  .type { font-weight: 700; }
+  .loc { color: var(--muted); font-size: 13px; }
+  .quote { background: #f8fafc; border: 1px dashed var(--line); border-radius: 8px; padding: 9px 12px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; margin: 8px 0; }
+  .quote.second { border-color: #fecaca; }
+  .rationale { color: #334155; font-size: 14px; margin: 6px 0; }
+  .ask { margin-top: 8px; font-size: 14px; }
+  .ask b { color: var(--accent); }
+  .checklist { margin-top: 22px; }
+  .checklist h3 { margin: 0 0 10px; font-size: 15px; }
+  .checklist textarea { min-height: 120px; }
+  .loader { display: none; align-items: center; gap: 10px; color: var(--muted); }
+  .loader.on { display: flex; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); animation: pulse 1s infinite ease-in-out; }
+  @keyframes pulse { 0%,100% { opacity: .3; } 50% { opacity: 1; } }
+  @media (max-width: 720px) { .controls { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>ClearSpec</h1>
+  <p>Paste a requirements document — get a verified list of ambiguity gaps and clarifying questions.</p>
+</header>
+
+<div class="wrap">
+  <div class="card">
+    <div class="controls">
+      <div>
+        <label for="doctype">Document type</label>
+        <select id="doctype"></select>
+      </div>
+      <div>
+        <label for="provider">Model</label>
+        <select id="provider">
+          <option value="gemini">Gemini (cloud — best quality)</option>
+          <option value="mock">Mock (offline, instant)</option>
+          <option value="ollama">Ollama (local, private)</option>
+        </select>
+      </div>
+      <div>
+        <label for="glossary">Glossary <span style="text-transform:none;font-weight:400">(optional, comma-separated)</span></label>
+        <input id="glossary" type="text" placeholder="cold start, p95, tenant" />
+      </div>
+    </div>
+
+    <label for="spec">Specification</label>
+    <textarea id="spec" placeholder="Paste your PRD or spec here. Use markdown headings (##) for sections to get better locations."></textarea>
+    <div class="hint">⚠️ For confidential client documents, use the <b>Ollama (local)</b> model — nothing leaves your machine.</div>
+
+    <div class="row">
+      <button class="primary" id="run">Run audit</button>
+      <div class="loader" id="loader"><span class="dot"></span> Reviewing…</div>
+      <div class="spacer"></div>
+      <button class="link" id="example">Load example</button>
+      <button class="link" id="clear">Clear</button>
+    </div>
+  </div>
+
+  <div id="results"></div>
+</div>
+
+<script>
+const TYPE_LABEL = {
+  vague_term: "Vague term",
+  untestable_statement: "Untestable statement",
+  contradiction: "Contradiction",
+  missing_edge_case: "Missing edge case",
+  undefined_term: "Undefined term",
+};
+
+const EXAMPLE = `# Profile Page Revamp PRD
+
+## Performance
+The profile page should load quickly even on mobile.
+Profiles are public by default so new users feel part of the community.
+
+## Photo Cropper
+The photo cropper should be easy to use.
+
+## Privacy
+New accounts start with all information hidden until the user opts in.
+
+## Photo Upload
+Users upload a new profile photo from their gallery and it appears immediately.`;
+
+function esc(s) {
+  return (s == null ? "" : String(s))
+    .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+}
+
+async function loadDoctypes() {
+  const sel = document.getElementById("doctype");
+  try {
+    const res = await fetch("/doctypes");
+    const items = await res.json();
+    sel.innerHTML = items.map(d => `<option value="${esc(d.id)}">${esc(d.name)}</option>`).join("");
+  } catch (e) {
+    sel.innerHTML = `<option value="feature_prd">Feature PRD</option>`;
+  }
+}
+
+function severityClass(sev) { return sev === "high" ? "high" : sev === "low" ? "low" : "medium"; }
+
+function renderReport(report) {
+  const results = document.getElementById("results");
+  const s = report.summary || {};
+  const bs = s.by_severity || {};
+  const flags = report.flags || [];
+
+  let html = "";
+
+  if (flags.length === 0) {
+    html += `<div class="banner ok">✓ No issues found — the document passed the audit.</div>`;
+  }
+
+  html += `<div class="card">`;
+  html += `<div class="summary">
+    <span class="pill total">${s.total || 0} issue${(s.total===1)?"":"s"}</span>
+    <span class="pill high">${bs.high || 0} high</span>
+    <span class="pill med">${bs.medium || 0} medium</span>
+    <span class="pill low">${bs.low || 0} low</span>
+    <span class="meta">${esc(report.provider)} · rubric ${esc(report.rubric_version)} · ${s.section_count || report.section_count || 0} sections</span>
+  </div>`;
+
+  for (const f of flags) {
+    const sc = severityClass(f.severity);
+    html += `<div class="flag ${sc}">
+      <div class="flag-head">
+        <span class="badge ${sc}">${esc(f.severity)}</span>
+        <span class="type">${esc(TYPE_LABEL[f.issue_type] || f.issue_type)}</span>
+        <span class="loc">· ${esc(f.location)}</span>
+      </div>
+      <div class="quote">“${esc(f.quote)}”</div>
+      ${f.quote_secondary ? `<div class="quote second">↔ “${esc(f.quote_secondary)}”</div>` : ""}
+      <div class="rationale">${esc(f.rationale)}</div>
+      <div class="ask"><b>Ask:</b> ${esc(f.suggested_question)}</div>
+    </div>`;
+  }
+  html += `</div>`;
+
+  if (flags.length > 0) {
+    const questions = flags.map(f => f.suggested_question).filter(Boolean).map(q => "[ ] " + q).join("\n");
+    html += `<div class="card checklist">
+      <h3>Clarifying questions (copy-ready)</h3>
+      <textarea id="checklist" readonly>${esc(questions)}</textarea>
+      <div class="row">
+        <button class="primary" id="copy">Copy questions</button>
+        <span id="copied" style="color:var(--ok);font-weight:600;display:none">Copied ✓</span>
+      </div>
+    </div>`;
+  }
+
+  results.innerHTML = html;
+
+  const copyBtn = document.getElementById("copy");
+  if (copyBtn) {
+    copyBtn.onclick = async () => {
+      const text = document.getElementById("checklist").value;
+      try { await navigator.clipboard.writeText(text); }
+      catch (e) { const t = document.getElementById("checklist"); t.select(); document.execCommand("copy"); }
+      const c = document.getElementById("copied"); c.style.display = "inline";
+      setTimeout(() => c.style.display = "none", 1600);
+    };
+  }
+}
+
+function renderError(msg) {
+  document.getElementById("results").innerHTML = `<div class="banner err">${esc(msg)}</div>`;
+}
+
+async function run() {
+  const btn = document.getElementById("run");
+  const loader = document.getElementById("loader");
+  const text = document.getElementById("spec").value.trim();
+  if (!text) { renderError("Please paste a document to review."); return; }
+
+  btn.disabled = true; loader.classList.add("on");
+  document.getElementById("results").innerHTML = "";
+  try {
+    const res = await fetch("/analyze", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        text,
+        doctype: document.getElementById("doctype").value,
+        provider: document.getElementById("provider").value,
+        glossary: document.getElementById("glossary").value.trim() || null,
+      }),
+    });
+    const data = await res.json();
+    if (!res.ok) { renderError(data.error || ("Request failed (" + res.status + ")")); }
+    else { renderReport(data); }
+  } catch (e) {
+    renderError("Could not reach the server: " + e.message);
+  } finally {
+    btn.disabled = false; loader.classList.remove("on");
+  }
+}
+
+document.getElementById("run").onclick = run;
+document.getElementById("example").onclick = () => { document.getElementById("spec").value = EXAMPLE; };
+document.getElementById("clear").onclick = () => { document.getElementById("spec").value = ""; document.getElementById("results").innerHTML = ""; };
+loadDoctypes();
+</script>
+</body>
+</html>

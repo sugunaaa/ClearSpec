@@ -1,0 +1,17 @@
+{
+  "feature_prd": {
+    "name": "Feature PRD",
+    "description": "A product requirements document scoping a single feature. Ambiguity here becomes mid-sprint rework, so contradictions and untestable statements matter most.",
+    "emphasis": ["contradiction", "untestable_statement", "missing_edge_case"]
+  },
+  "full_spec": {
+    "name": "Full product spec",
+    "description": "A complete product or system specification covering many features. Cross-section contradictions and missing edge cases are the highest risk because the document is long.",
+    "emphasis": ["contradiction", "missing_edge_case", "vague_term"]
+  },
+  "change_request": {
+    "name": "Change request",
+    "description": "A request to modify existing behavior. Vague terms and undefined terms dominate because the change is described relative to assumptions the reader may not share.",
+    "emphasis": ["vague_term", "undefined_term", "contradiction"]
+  }
+}

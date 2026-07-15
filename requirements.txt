@@ -1,0 +1,14 @@
+# ---------------------------------------------------------------------------
+# ClearSpec dependencies
+#
+# The CORE engine (clearspec/), the CLI (cli.py), the tests, and the eval
+# harness require ONLY the Python standard library (Python >= 3.9). You do not
+# need to install anything to run them, including with Gemini or Ollama — those
+# providers are called over plain HTTP with urllib.
+#
+# The packages below are OPTIONAL and only needed for specific extras:
+# ---------------------------------------------------------------------------
+
+fastapi>=0.110     # only for the HTTP API service (api/main.py)
+uvicorn>=0.29      # only to serve the API: uvicorn api.main:app --reload
+pytest>=8.0        # only if you prefer `pytest` over the built-in test runners

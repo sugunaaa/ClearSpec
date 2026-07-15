@@ -1,0 +1,26 @@
+{
+  "doctype": "feature_prd",
+  "issues": [
+    {
+      "issue_type": "vague_term",
+      "location": "Performance",
+      "quote": "The profile page should load quickly even on mobile."
+    },
+    {
+      "issue_type": "untestable_statement",
+      "location": "Photo Cropper",
+      "quote": "The photo cropper should be easy to use."
+    },
+    {
+      "issue_type": "contradiction",
+      "location": "Performance / Privacy",
+      "quote": "Profiles are public by default so new users feel part of the community.",
+      "quote_secondary": "New accounts start with all information hidden until the user opts in."
+    },
+    {
+      "issue_type": "missing_edge_case",
+      "location": "Photo Upload",
+      "quote": "Users upload a new profile photo from their gallery and it appears immediately."
+    }
+  ]
+}

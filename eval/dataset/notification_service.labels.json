@@ -1,0 +1,15 @@
+{
+  "doctype": "feature_prd",
+  "issues": [
+    {
+      "issue_type": "vague_term",
+      "location": "Throughput",
+      "quote": "The service should scale to handle a large volume of notifications."
+    },
+    {
+      "issue_type": "missing_edge_case",
+      "location": "Import",
+      "quote": "Users import their notification preferences from an uploaded CSV file."
+    }
+  ]
+}
